@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de ChurchMedia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#141a2e;--ink-soft:#3d4460;--muted:#6b718c;--paper:#faf8f4;
+        --line:#e3ded2;--dark:#0e1424;--gold:#c98f1b;--gold-2:#e8b34b}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{background:var(--dark);color:#fff;padding:26px 0}
+  header h1{font-family:'Lora',Georgia,serif;font-size:26px;font-weight:600}
+  header p{color:#aab1cc;font-size:14.5px;margin-top:4px}
+  .gate{max-width:400px;margin:70px auto;background:#fff;border:1px solid var(--line);
+        border-radius:18px;padding:36px 32px}
+  .gate h2{font-size:20px;margin-bottom:8px}
+  .gate p{color:var(--muted);font-size:14.5px;margin-bottom:22px}
+  label{display:block;font-size:13.5px;font-weight:600;margin-bottom:7px}
+  input{width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+        font-size:15.5px;font-family:inherit;background:#fff}
+  input:focus{outline:none;border-color:var(--gold)}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 24px;border-radius:999px;
+       border:none;cursor:pointer;font-size:15.5px;font-weight:600;font-family:inherit}
+  .btn-gold{background:var(--gold);color:#fff;width:100%;justify-content:center;margin-top:18px}
+  .btn-gold:hover{background:#b57f14}
+  .btn-line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .error{color:#b3261e;font-size:14px;margin-top:14px;display:none}
+  main{padding:40px 0 70px;display:none}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:34px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+  .stat .n{font-family:'Lora',Georgia,serif;font-size:40px;font-weight:600;line-height:1}
+  .stat .t{color:var(--muted);font-size:14px;margin-top:8px}
+  .bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .bar h2{font-size:21px}
+  .scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:820px}
+  th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{background:#f2eee5;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+  tbody tr:last-child td{border-bottom:none}
+  .del{background:none;border:none;color:#b3261e;cursor:pointer;font-size:13.5px;font-weight:600;font-family:inherit}
+  .empty{padding:44px;text-align:center;color:var(--muted)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:34px}
+  @media(max-width:720px){.cols{grid-template-columns:1fr}}
+  .mini{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+  .mini h3{font-size:16px;margin-bottom:14px}
+  .mini li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0ebdf;
+           font-size:14.5px;color:var(--ink-soft);list-style:none}
+  .mini li:last-child{border-bottom:none}
+  .mini b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Panel de ChurchMedia</h1>
+    <p>Descargas y registros de la página · Solo para ti</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <form class="gate" id="gate">
+    <h2>Acceso privado</h2>
+    <p>Escribe la contraseña del panel para ver las descargas y los registros.</p>
+    <label for="pass">Contraseña</label>
+    <input type="password" id="pass" autocomplete="current-password" required>
+    <button class="btn btn-gold" type="submit">Entrar al panel</button>
+    <p class="error" id="gateError">Contraseña incorrecta. Inténtalo de nuevo.</p>
+  </form>
+
+  <main id="panel">
+    <div class="stats">
+      <div class="stat"><div class="n" id="stRegistros">–</div><div class="t">Personas registradas</div></div>
+      <div class="stat"><div class="n" id="stDescargas">–</div><div class="t">Descargas desde la página</div></div>
+      <div class="stat"><div class="n" id="stGithub">–</div><div class="t">Descargas totales del instalador</div></div>
+      <div class="stat"><div class="n" id="stIglesias">–</div><div class="t">Iglesias distintas</div></div>
+    </div>
+
+    <div class="cols">
+      <div class="mini"><h3>Por función en la iglesia</h3><ul id="porFuncion"></ul></div>
+      <div class="mini"><h3>Cómo se enteraron</h3><ul id="porFuente"></ul></div>
+    </div>
+
+    <div class="bar">
+      <h2>Registros recientes</h2>
+      <button class="btn btn-line" id="csv" type="button">Descargar lista (CSV)</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>Fecha</th><th>Nombre</th><th>Iglesia</th><th>Función</th>
+          <th>Ciudad / País</th><th>Contacto</th><th>Se enteró por</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" style="display:none">
+        Todavía no hay registros. Cuando alguien llene el formulario y descargue, aparecerá aquí.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  let password = '';
+  let leads = [];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function conteo(campo) {
+    const map = {};
+    leads.forEach((l) => { const k = l[campo] || 'Sin dato'; map[k] = (map[k] || 0) + 1; });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]);
+  }
+
+  function render(data) {
+    leads = data.leads || [];
+    $('stRegistros').textContent = leads.length;
+    $('stDescargas').textContent = data.descargas ?? '–';
+    $('stGithub').textContent = data.githubDescargas ?? '–';
+    $('stIglesias').textContent =
+      new Set(leads.map((l) => (l.iglesia || '').trim().toLowerCase()).filter(Boolean)).size;
+
+    const lista = (el, campo) => {
+      const items = conteo(campo);
+      $(el).innerHTML = items.length
+        ? items.map(([k, v]) => `<li><span>${esc(k)}</span><b>${v}</b></li>`).join('')
+        : '<li><span>Sin datos todavía</span><b>0</b></li>';
+    };
+    lista('porFuncion', 'funcion');
+    lista('porFuente', 'fuente');
+
+    $('empty').style.display = leads.length ? 'none' : 'block';
+    $('rows').innerHTML = leads.map((l) => {
+      const fecha = new Date(l.fecha).toLocaleString('es-DO', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+      return `<tr>
+        <td>${esc(fecha)}</td><td><b>${esc(l.nombre)}</b></td><td>${esc(l.iglesia)}</td>
+        <td>${esc(l.funcion)}</td><td>${esc(l.ciudad) || '—'}</td>
+        <td>${esc(l.contacto) || '—'}</td><td>${esc(l.fuente)}</td>
+        <td><button class="del" data-id="${esc(l.id)}" type="button">Borrar</button></td>
+      </tr>`;
+    }).join('');
+
+    document.querySelectorAll('.del').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('¿Borrar este registro?')) return;
+        await fetch('/api/panel', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json', 'x-panel-password': password },
+          body: JSON.stringify({ id: btn.dataset.id }),
+        });
+        cargar();
+      });
+    });
+  }
+
+  async function cargar() {
+    const res = await fetch('/api/panel', { headers: { 'x-panel-password': password } });
+    if (!res.ok) throw new Error('acceso');
+    render(await res.json());
+  }
+
+  $('gate').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    password = $('pass').value;
+    try {
+      await cargar();
+      sessionStorage.setItem('cm-panel', password);
+      $('gate').style.display = 'none';
+      $('panel').style.display = 'block';
+    } catch {
+      $('gateError').style.display = 'block';
+    }
+  });
+
+  $('csv').addEventListener('click', () => {
+    const head = ['Fecha','Nombre','Iglesia','Función','Ciudad/País','Contacto','Se enteró por'];
+    const lines = leads.map((l) => [l.fecha, l.nombre, l.iglesia, l.funcion, l.ciudad, l.contacto, l.fuente]
+      .map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+    const blob = new Blob(['\ufeff' + head.join(',') + '\n' + lines.join('\n')],
+      { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'registros-churchmedia.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  const saved = sessionStorage.getItem('cm-panel');
+  if (saved) {
+    password = saved;
+    cargar().then(() => {
+      $('gate').style.display = 'none';
+      $('panel').style.display = 'block';
+    }).catch(() => sessionStorage.removeItem('cm-panel'));
+  }
+</script>
+</body>
+</html>

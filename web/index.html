@@ -164,6 +164,30 @@
             justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.28);text-decoration:none}
   .wa-float:hover{background:#178a44}
   .wa-float svg{width:30px;height:30px}
+
+  .modal-bg{position:fixed;inset:0;z-index:100;background:rgba(14,20,36,.62);
+            backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:20px;max-width:480px;width:100%;max-height:92vh;
+         overflow-y:auto;padding:34px 32px;position:relative}
+  .modal h2{font-size:25px;margin-bottom:8px}
+  .modal .intro{color:var(--ink-soft);font-size:15px;margin-bottom:24px}
+  .modal label{display:block;font-size:13.5px;font-weight:600;margin:16px 0 7px}
+  .modal input,.modal select{width:100%;padding:12px 14px;border:1.5px solid var(--line);
+         border-radius:11px;font-size:15.5px;font-family:inherit;background:#fff;color:var(--ink)}
+  .modal input:focus,.modal select:focus{outline:none;border-color:var(--gold)}
+  .modal .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:520px){.modal .row{grid-template-columns:1fr}}
+  .modal .submit{width:100%;justify-content:center;margin-top:26px;border:none;cursor:pointer;
+         font-family:inherit}
+  .modal .submit:disabled{opacity:.65;cursor:wait}
+  .modal .privacy{font-size:13px;color:var(--muted);margin-top:16px;text-align:center}
+  .modal .close{position:absolute;top:14px;right:16px;background:none;border:none;cursor:pointer;
+         font-size:24px;line-height:1;color:var(--muted);padding:6px}
+  .modal .ok{text-align:center;padding:14px 0 4px}
+  .modal .ok .big{font-family:'Lora',Georgia,serif;font-size:26px;font-weight:600;margin-bottom:10px}
+  .modal .ok p{color:var(--ink-soft);font-size:15.5px}
+  .hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
   footer{padding:36px 0;border-top:1px solid var(--line)}
   .foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted)}
   .foot a{color:var(--ink-soft);text-decoration:none;font-weight:500}
@@ -448,5 +472,120 @@
 
 
 <a class="wa-float" href="https://wa.me/18098272959?text=Hola%2C%20quiero%20reportar%20un%20error%20en%20ChurchMedia.%20Mi%20iglesia%20es%3A%20" target="_blank" rel="noopener" aria-label="Reportar un error por WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg></a>
+
+<div class="modal-bg" id="modalDescarga" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <div class="modal">
+    <button class="close" id="modalCerrar" type="button" aria-label="Cerrar">×</button>
+    <form id="formDescarga">
+      <h2 id="modalTitulo">Antes de descargar</h2>
+      <p class="intro">Cuéntanos quién eres y de qué iglesia vienes. Nos ayuda a
+         conocer a quiénes sirve ChurchMedia y a avisarte de nuevas versiones.</p>
+
+      <label for="f-nombre">Tu nombre *</label>
+      <input id="f-nombre" name="nombre" type="text" autocomplete="name" required maxlength="90">
+
+      <label for="f-iglesia">Nombre de tu iglesia *</label>
+      <input id="f-iglesia" name="iglesia" type="text" required maxlength="110">
+
+      <div class="row">
+        <div>
+          <label for="f-funcion">Tu función en la iglesia *</label>
+          <select id="f-funcion" name="funcion" required>
+            <option value="">Selecciona…</option>
+            <option>Pastor</option>
+            <option>Encargado de multimedia</option>
+            <option>Músico / alabanza</option>
+            <option>Técnico de sonido</option>
+            <option>Secretaría / administración</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-ciudad">Ciudad y país</label>
+          <input id="f-ciudad" name="ciudad" type="text" placeholder="La Romana, RD" maxlength="90">
+        </div>
+      </div>
+
+      <label for="f-contacto">WhatsApp o correo (opcional)</label>
+      <input id="f-contacto" name="contacto" type="text" autocomplete="email" maxlength="90"
+             placeholder="Para avisarte de nuevas versiones">
+
+      <label for="f-fuente">¿Cómo te enteraste de ChurchMedia? *</label>
+      <select id="f-fuente" name="fuente" required>
+        <option value="">Selecciona…</option>
+        <option>WhatsApp</option>
+        <option>Facebook</option>
+        <option>Instagram</option>
+        <option>YouTube</option>
+        <option>Un amigo u otra iglesia</option>
+        <option>Google</option>
+        <option>Otro</option>
+      </select>
+
+      <div class="hp" aria-hidden="true">
+        <label>No llenar<input name="sitio_web" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <button class="btn btn-gold submit" id="formEnviar" type="submit">Descargar ChurchMedia gratis</button>
+      <p class="privacy">Tus datos solo se usan para conocer a las iglesias que usan
+         ChurchMedia. Nada de spam.</p>
+    </form>
+    <div class="ok" id="formOk" style="display:none">
+      <p class="big">¡Gracias y bendiciones!</p>
+      <p>Tu descarga ya comenzó. Si no inicia en unos segundos,
+         <a id="descargaDirecta" href="#">pulsa aquí para bajar el instalador</a>.</p>
+      <p style="margin-top:14px">¿Windows muestra una advertencia al instalar?
+         Es normal en esta primera versión: pulsa «Más información» y luego
+         «Ejecutar de todas formas».</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var DOWNLOAD = 'https://github.com/reynielsantana/ChurchMedia/releases/download/v0.1.0/ChurchMedia-Setup-0.1.0.exe';
+    var bg = document.getElementById('modalDescarga');
+    var form = document.getElementById('formDescarga');
+    var ok = document.getElementById('formOk');
+    var btn = document.getElementById('formEnviar');
+    document.getElementById('descargaDirecta').href = DOWNLOAD;
+
+    function abrir(e) {
+      e.preventDefault();
+      bg.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      var first = document.getElementById('f-nombre');
+      if (first) setTimeout(function () { first.focus(); }, 60);
+    }
+    function cerrar() {
+      bg.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.querySelectorAll('a[href="' + DOWNLOAD + '"]').forEach(function (a) {
+      a.addEventListener('click', abrir);
+    });
+    document.getElementById('modalCerrar').addEventListener('click', cerrar);
+    bg.addEventListener('click', function (e) { if (e.target === bg) cerrar(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = 'Guardando…';
+      var data = Object.fromEntries(new FormData(form).entries());
+      fetch('/api/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      }).catch(function () { /* la descarga no se bloquea si algo falla */ })
+        .finally(function () {
+          form.style.display = 'none';
+          ok.style.display = 'block';
+          window.location.href = DOWNLOAD;
+        });
+    });
+  })();
+</script>
+
 </body>
 </html>
