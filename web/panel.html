@@ -38,7 +38,7 @@
   .bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
   .bar h2{font-size:21px}
   .scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px}
-  table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:820px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:940px}
   th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
   thead th{background:#f2eee5;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
   tbody tr:last-child td{border-bottom:none}
@@ -85,6 +85,26 @@
       <div class="mini"><h3>Cómo se enteraron</h3><ul id="porFuente"></ul></div>
     </div>
 
+
+    <div class="mini" style="margin-bottom:34px">
+      <h3>Avisar de una nueva versión por correo</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin-bottom:16px">
+        Al publicar una versión nueva, el aviso sale automáticamente a todos los
+        correos registrados. Desde aquí puedes enviarlo manualmente o mandarte
+        una prueba.</p>
+      <div style="display:grid;grid-template-columns:170px 1fr;gap:14px;margin-bottom:14px">
+        <div><label for="av-version">Versión</label>
+          <input id="av-version" type="text" placeholder="0.2.0"></div>
+        <div><label for="av-notas">Novedades (opcional)</label>
+          <input id="av-notas" type="text" placeholder="Qué trae esta versión, en una o dos líneas"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="btn btn-gold" id="av-enviar" type="button" style="width:auto;margin-top:0">Enviar aviso a todos</button>
+        <button class="btn btn-line" id="av-prueba" type="button">Enviarme una prueba</button>
+        <span id="av-estado" style="font-size:14.5px;color:var(--ink-soft)"></span>
+      </div>
+    </div>
+
     <div class="bar">
       <h2>Registros recientes</h2>
       <button class="btn btn-line" id="csv" type="button">Descargar lista (CSV)</button>
@@ -93,7 +113,7 @@
       <table>
         <thead><tr>
           <th>Fecha</th><th>Nombre</th><th>Iglesia</th><th>Función</th>
-          <th>Ciudad / País</th><th>Contacto</th><th>Se enteró por</th><th></th>
+          <th>Ciudad / País</th><th>Correo</th><th>WhatsApp</th><th>Se enteró por</th><th></th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -142,7 +162,7 @@
       return `<tr>
         <td>${esc(fecha)}</td><td><b>${esc(l.nombre)}</b></td><td>${esc(l.iglesia)}</td>
         <td>${esc(l.funcion)}</td><td>${esc(l.ciudad) || '—'}</td>
-        <td>${esc(l.contacto) || '—'}</td><td>${esc(l.fuente)}</td>
+        <td>${esc(l.correo) || '—'}</td><td>${esc(l.contacto) || '—'}</td><td>${esc(l.fuente)}</td>
         <td><button class="del" data-id="${esc(l.id)}" type="button">Borrar</button></td>
       </tr>`;
     }).join('');
@@ -180,8 +200,8 @@
   });
 
   $('csv').addEventListener('click', () => {
-    const head = ['Fecha','Nombre','Iglesia','Función','Ciudad/País','Contacto','Se enteró por'];
-    const lines = leads.map((l) => [l.fecha, l.nombre, l.iglesia, l.funcion, l.ciudad, l.contacto, l.fuente]
+    const head = ['Fecha','Nombre','Iglesia','Función','Ciudad/País','Correo','WhatsApp','Se enteró por'];
+    const lines = leads.map((l) => [l.fecha, l.nombre, l.iglesia, l.funcion, l.ciudad, l.correo, l.contacto, l.fuente]
       .map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
     const blob = new Blob(['\ufeff' + head.join(',') + '\n' + lines.join('\n')],
       { type: 'text/csv;charset=utf-8' });
@@ -191,6 +211,31 @@
     a.click();
     URL.revokeObjectURL(a.href);
   });
+
+
+  async function enviarAviso(prueba) {
+    const version = $('av-version').value.trim();
+    const notas = $('av-notas').value.trim();
+    const estado = $('av-estado');
+    if (!version) { estado.textContent = 'Escribe la versión primero.'; return; }
+    if (!prueba && !confirm('¿Enviar el aviso de la versión ' + version + ' a todos los correos registrados?')) return;
+    estado.textContent = 'Enviando…';
+    try {
+      const res = await fetch('/api/aviso', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-panel-password': password },
+        body: JSON.stringify(prueba
+          ? { version, notas, prueba: true, correo: 'erss0102@gmail.com' }
+          : { version, notas }),
+      });
+      const data = await res.json();
+      estado.textContent = res.ok
+        ? 'Listo: ' + data.enviados + ' correo(s) enviado(s).'
+        : 'No se pudo enviar. Revisa la configuración de Brevo.';
+    } catch { estado.textContent = 'No se pudo enviar. Inténtalo de nuevo.'; }
+  }
+  $('av-enviar').addEventListener('click', () => enviarAviso(false));
+  $('av-prueba').addEventListener('click', () => enviarAviso(true));
 
   const saved = sessionStorage.getItem('cm-panel');
   if (saved) {

@@ -37,6 +37,7 @@ module.exports = async (req, res) => {
     funcion: clean(body.funcion, 60),
     ciudad: clean(body.ciudad, 90),
     contacto: clean(body.contacto, 90),
+    correo: clean(body.correo, 90).toLowerCase(),
     fuente: clean(body.fuente, 60),
   };
   if (!lead.nombre || !lead.iglesia || !lead.funcion || !lead.fuente) {
