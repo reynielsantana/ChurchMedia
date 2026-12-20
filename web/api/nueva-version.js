@@ -2,20 +2,30 @@
 const crypto = require('crypto');
 const { obtenerDestinatarios, enviarAviso } = require('./_correo');
 
-module.exports = async (req, res) => {
+function leerCrudo(req) {
+  return new Promise((resolve, reject) => {
+    const partes = [];
+    req.on('data', (c) => partes.push(c));
+    req.on('end', () => resolve(Buffer.concat(partes)));
+    req.on('error', reject);
+  });
+}
+
+async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
 
-  const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
+  const crudo = await leerCrudo(req);
   const firma = req.headers['x-hub-signature-256'] || '';
   const secreto = process.env.CM_WEBHOOK_SECRET || '';
-  const esperada = 'sha256=' + crypto.createHmac('sha256', secreto).update(raw).digest('hex');
+  const esperada = 'sha256=' + crypto.createHmac('sha256', secreto).update(crudo).digest('hex');
   if (!secreto || firma.length !== esperada.length ||
       !crypto.timingSafeEqual(Buffer.from(firma), Buffer.from(esperada))) {
     return res.status(401).json({ ok: false, error: 'Firma inválida' });
   }
 
   const evento = req.headers['x-github-event'];
-  const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+  let body = {};
+  try { body = JSON.parse(crudo.toString('utf8')); } catch { /* cuerpo vacío */ }
   if (evento === 'ping') return res.status(200).json({ ok: true, ping: true });
   if (evento !== 'release' || body.action !== 'published') {
     return res.status(200).json({ ok: true, ignorado: true });
@@ -33,4 +43,7 @@ module.exports = async (req, res) => {
   } catch (err) {
     return res.status(500).json({ ok: false, error: 'No se pudo enviar el aviso' });
   }
-};
+}
+
+handler.config = { api: { bodyParser: false } };
+module.exports = handler;
