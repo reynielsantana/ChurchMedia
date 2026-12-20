@@ -136,6 +136,20 @@
   .closing p{color:#b7bcd6;font-size:17px;max-width:520px;margin:0 auto 34px}
   .closing .hero-meta{color:#8b93b5}
   .closing .hero-meta b{color:#c6cbdf}
+
+  .req-table{width:100%;border-collapse:collapse;background:#fff;
+             border:1px solid var(--line);border-radius:16px;overflow:hidden;
+             font-size:15px}
+  .req-table th,.req-table td{text-align:left;padding:15px 18px;vertical-align:top;
+             border-bottom:1px solid var(--line)}
+  .req-table thead th{background:var(--paper-2);font-size:13px;letter-spacing:.06em;
+             text-transform:uppercase;color:var(--ink-soft)}
+  .req-table tbody th{font-weight:600;color:var(--ink);white-space:nowrap;width:190px}
+  .req-table td{color:var(--ink-soft)}
+  .req-table tbody tr:last-child th,.req-table tbody tr:last-child td{border-bottom:none}
+  .req-scroll{overflow-x:auto;border-radius:16px}
+  @media(max-width:640px){.req-table tbody th{white-space:normal;width:120px}
+             .req-table th,.req-table td{padding:12px 13px;font-size:14px}}
   footer{padding:36px 0;border-top:1px solid var(--line)}
   .foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted)}
   .foot a{color:var(--ink-soft);text-decoration:none;font-weight:500}
@@ -178,7 +192,7 @@
         </a>
         <a class="btn btn-line" href="#como-funciona">Ver cómo funciona</a>
       </div>
-      <p class="hero-meta"><b>Versión 0.1.0</b> · Windows · 95 MB · Sin registro ni suscripción</p>
+      <p class="hero-meta"><b>Versión 0.1.0</b> · Windows 10/11 · 95 MB · Sin registro ni suscripción</p>
     </div>
     <div>
       <div class="app" role="img" aria-label="Vista del programa ChurchMedia proyectando una letra de alabanza">
@@ -292,8 +306,11 @@
     <div>
       <p class="sec-tag">Requisitos</p>
       <h2>Funciona en la computadora que ya tienes</h2>
+      <p style="color:var(--ink-soft);font-size:16px;margin-bottom:22px">
+        ChurchMedia es ligero: corre bien en equipos modestos y aprovecha
+        las computadoras más potentes cuando usas video y Multitrack.</p>
       <ul class="req">
-        <li><b>Sistema</b><span>Windows</span></li>
+        <li><b>Sistema</b><span>Windows 10 de 64 bits en adelante</span></li>
         <li><b>Pantalla</b><span>Un monitor, televisor o proyector conectado como segunda pantalla</span></li>
         <li><b>Internet</b><span>Solo para descargar el instalador. Después, ninguno</span></li>
         <li><b>Costo</b><span>Gratuito, completo, sin registro</span></li>
@@ -308,6 +325,54 @@
          el programa es tuyo, completo.</p>
       <!-- TODO: enlace real de ofrenda (Ko-fi o PayPal) -->
       <a class="btn btn-ghost-light" href="#ofrenda">Dejar una ofrenda</a>
+    </div>
+  </div>
+</section>
+
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-tag">Requisitos del sistema</p>
+      <h2>Mínimos y recomendados</h2>
+      <p>El instalador es para Windows de 64 bits. Esto es lo que necesita
+         tu computadora para correr ChurchMedia sin problemas.</p>
+    </div>
+    <div class="req-scroll">
+    <table class="req-table">
+      <thead>
+        <tr><th>Componente</th><th>Mínimo</th><th>Recomendado</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Sistema operativo</th>
+            <td>Windows 10 de 64 bits</td>
+            <td>Windows 10/11 de 64 bits, actualizado</td></tr>
+        <tr><th>Procesador</th>
+            <td>Doble núcleo x64 a ~2 GHz</td>
+            <td>Cuatro núcleos · Intel i5 o AMD Ryzen 5 o superior</td></tr>
+        <tr><th>Memoria RAM</th>
+            <td>4 GB</td>
+            <td>8 GB · 16 GB si usas Multitrack con muchos stems, videos de fondo y varias pantallas</td></tr>
+        <tr><th>Gráficos</th>
+            <td>Gráficos integrados con DirectX 11 y aceleración por hardware</td>
+            <td>GPU dedicada o integrada moderna (Intel UHD, AMD Vega, NVIDIA GTX)</td></tr>
+        <tr><th>Almacenamiento</th>
+            <td>~350 MB libres (instalado ocupa ~304 MB)</td>
+            <td>2 GB o más, más el espacio de tus videos, fondos y stems</td></tr>
+        <tr><th>Pantalla de control</th>
+            <td>1024×600</td>
+            <td>1920×1080 (1366×768 como mínimo práctico)</td></tr>
+        <tr><th>Pantalla de salida</th>
+            <td>Proyector, televisor o pantalla adicional</td>
+            <td>Segundo monitor o proyector 1080p, y monitores adicionales si usas varias pantallas</td></tr>
+        <tr><th>Audio</th>
+            <td>Cualquier salida de audio de Windows (solo se usa en Multitrack)</td>
+            <td>Interfaz de audio o tarjeta dedicada para Multitrack</td></tr>
+        <tr><th>Red</th>
+            <td>No necesaria: la aplicación es 100% offline</td>
+            <td>Solo para Multitrack por red entre escenario y cabina: ambos equipos en la misma red local</td></tr>
+      </tbody>
+    </table>
     </div>
   </div>
 </section>
@@ -333,7 +398,7 @@
       </details>
       <details>
         <summary>¿En qué computadoras funciona?</summary>
-        <p>En computadoras con Windows. Para proyectar, conecta un televisor,
+        <p>En computadoras con Windows 10 de 64 bits en adelante. Para proyectar, conecta un televisor,
            monitor o proyector como segunda pantalla: tú controlas desde la
            computadora y la congregación ve la letra.</p>
       </details>
@@ -355,7 +420,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>
       Descargar ChurchMedia
     </a>
-    <p class="hero-meta"><b>Versión 0.1.0</b> · Windows · 95 MB</p>
+    <p class="hero-meta"><b>Versión 0.1.0</b> · Windows 10/11 · 95 MB</p>
   </div>
 </div>
 
