@@ -32,6 +32,11 @@ async function obtenerDestinatarios() {
     vistos.add(correo);
     lista.push({ correo, nombre: lead.nombre || '', iglesia: lead.iglesia || '' });
   }
+  // Copia siempre para Elvis, aunque no esté en la lista de registrados.
+  const propio = String(process.env.BREVO_SENDER_EMAIL || '').trim().toLowerCase();
+  if (propio && EMAIL_RE.test(propio) && !vistos.has(propio)) {
+    lista.push({ correo: propio, nombre: 'Elvis Santana', iglesia: '' });
+  }
   return lista;
 }
 
