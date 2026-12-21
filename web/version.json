@@ -1,5 +1,5 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "url": "https://churchmediard.vercel.app",
-  "notas": "Correcciones menores de la primera versión."
+  "notas": "Cabina más legible y aviso de actualizaciones dentro del programa."
 }
