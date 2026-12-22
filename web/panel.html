@@ -105,6 +105,31 @@
       </div>
     </div>
 
+    <div class="mini" style="margin-bottom:34px">
+      <h3>Generar código de activación</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin-bottom:16px">
+        Para quien dio su ofrenda de apoyo y te escribió por WhatsApp: escribe
+        su correo, genera el código y pásaselo. Activa las funciones
+        inteligentes (Detectar letras y Seguir lectura).</p>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end;margin-bottom:14px">
+        <div><label for="gc-correo">Correo de la persona</label>
+          <input id="gc-correo" type="email" placeholder="nombre@correo.com"></div>
+        <button class="btn btn-gold" id="gc-generar" type="button" style="width:auto;margin-top:0">Generar código</button>
+      </div>
+      <div id="gc-resultado" style="display:none">
+        <label for="gc-codigo">Código de activación</label>
+        <textarea id="gc-codigo" readonly rows="4"
+          style="width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+                 font-size:14px;font-family:ui-monospace,Consolas,monospace;background:#fbf9f4;
+                 resize:vertical;word-break:break-all"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px">
+          <button class="btn btn-line" id="gc-copiar" type="button">Copiar código</button>
+          <span id="gc-copiado" style="font-size:14.5px;color:var(--ink-soft)"></span>
+        </div>
+      </div>
+      <p class="error" id="gc-error"></p>
+    </div>
+
     <div class="bar">
       <h2>Registros recientes</h2>
       <button class="btn btn-line" id="csv" type="button">Descargar lista (CSV)</button>
@@ -236,6 +261,56 @@
   }
   $('av-enviar').addEventListener('click', () => enviarAviso(false));
   $('av-prueba').addEventListener('click', () => enviarAviso(true));
+
+  $('gc-generar').addEventListener('click', async () => {
+    const correo = $('gc-correo').value.trim();
+    const error = $('gc-error');
+    error.style.display = 'none';
+    $('gc-copiado').textContent = '';
+    if (!correo) {
+      error.textContent = 'Escribe el correo de la persona primero.';
+      error.style.display = 'block';
+      return;
+    }
+    const btn = $('gc-generar');
+    btn.disabled = true;
+    btn.textContent = 'Generando…';
+    try {
+      const res = await fetch('/api/generar-codigo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-panel-password': password },
+        body: JSON.stringify({ correo }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.codigo) {
+        $('gc-codigo').value = data.codigo;
+        $('gc-resultado').style.display = 'block';
+        $('gc-codigo').select();
+      } else {
+        $('gc-resultado').style.display = 'none';
+        error.textContent = data.error || 'No se pudo generar el código. Inténtalo de nuevo.';
+        error.style.display = 'block';
+      }
+    } catch {
+      error.textContent = 'No se pudo conectar. Revisa tu internet e inténtalo de nuevo.';
+      error.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Generar código';
+    }
+  });
+
+  $('gc-copiar').addEventListener('click', async () => {
+    const codigo = $('gc-codigo');
+    codigo.select();
+    try {
+      await navigator.clipboard.writeText(codigo.value);
+      $('gc-copiado').textContent = 'Copiado. Ya puedes pegarlo en WhatsApp.';
+    } catch {
+      document.execCommand('copy');
+      $('gc-copiado').textContent = 'Copiado. Ya puedes pegarlo en WhatsApp.';
+    }
+  });
 
   const saved = sessionStorage.getItem('cm-panel');
   if (saved) {
