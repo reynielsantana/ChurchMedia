@@ -31,6 +31,11 @@ async function handler(req, res) {
     return res.status(200).json({ ok: true, ignorado: true });
   }
 
+  // Avisos por correo pausados por Elvis (2026-12-22): reactivar con CM_AVISOS_CORREO=1 en Vercel.
+  if (process.env.CM_AVISOS_CORREO !== '1') {
+    return res.status(200).json({ ok: true, pausado: true });
+  }
+
   const version = (body.release && (body.release.tag_name || body.release.name)) || '';
   const notas = String((body.release && body.release.body) || '')
     .replace(/[#>*`]/g, '').trim().slice(0, 1500);
