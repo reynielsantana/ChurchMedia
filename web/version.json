@@ -1,5 +1,1 @@
-{
-  "version": "0.1.2",
-  "url": "https://churchmediard.vercel.app",
-  "notas": "Cabina más legible y aviso de actualizaciones dentro del programa."
-}
+{"notas":"Control remoto con PIN, respaldo automático de datos y corrección del botón Añadir stems.","url":"https://churchmediard.vercel.app","version":"0.1.3"}
